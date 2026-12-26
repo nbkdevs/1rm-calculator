@@ -22,3 +22,11 @@ For the full online tool and guides, visit the [1RM Calculator](https://dotscalc
 
 ## License
 MIT
+
+## Published Distributions
+
+- **Rust:** [crates.io/crates/onerm-calc](https://crates.io/crates/onerm-calc) · [docs.rs/onerm-calc](https://docs.rs/onerm-calc/latest/onerm_calc/)
+- **Dart / Flutter:** [pub.dev/packages/onerm_calculator](https://pub.dev/packages/onerm_calculator)
+- **Interactive Demo:** [Hugging Face Space](https://huggingface.co/spaces/iamnazzal/1rm-calculator)
+- **Browser Extension:** [1RM Quick Estimator (Firefox)](https://addons.mozilla.org/en-US/firefox/addon/1rm-quick-estimator/)
+- **Parent Suite:** [DOTS Calculator](https://github.com/nbkdevs/dots-calculator)
