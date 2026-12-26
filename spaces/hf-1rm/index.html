@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1RM Calculator — One Rep Max Estimator</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --accent: #38bdf8; --text: #f8fafc; --muted: #94a3b8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 24px; }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    .card { background: var(--card); border-radius: 14px; padding: 24px; margin-bottom: 18px; box-shadow: 0 10px 25px rgba(0,0,0,.3); }
+    h1 { margin: 0 0 8px; font-size: 1.75rem; }
+    p.sub { margin: 0 0 18px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 6px; }
+    input, select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: var(--text); font-size: 1rem; }
+    .hero { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #334155; padding-bottom: 14px; margin-bottom: 14px; }
+    .big { font-size: 2.25rem; font-weight: 700; color: var(--accent); }
+    table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #334155; }
+    th { color: var(--muted); font-weight: 600; }
+    a { color: var(--accent); }
+    footer { text-align: center; color: var(--muted); font-size: .9rem; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>1RM Calculator</h1>
+      <p class="sub">Estimate your One Rep Max across 6 standard strength formulas and view training percentages.</p>
+      <div class="grid">
+        <div>
+          <label for="weight">Weight Lifted</label>
+          <input id="weight" type="number" min="1" step="0.5" value="100" />
+        </div>
+        <div>
+          <label for="reps">Repetitions (1–30)</label>
+          <input id="reps" type="number" min="1" max="30" step="1" value="5" />
+        </div>
+        <div>
+          <label for="unit">Unit</label>
+          <select id="unit"><option value="kg">kg</option><option value="lb">lb</option></select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hero">
+        <span>Consensus Average 1RM</span>
+        <span class="big" id="avg">—</span>
+      </div>
+      <table>
+        <thead><tr><th>Formula</th><th>Estimated 1RM</th></tr></thead>
+        <tbody id="formulas"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0;font-size:1.15rem;">Training Percentage Table</h2>
+      <table>
+        <thead><tr><th>% of 1RM</th><th>Load</th><th>Typical Reps</th></tr></thead>
+        <tbody id="pcts"></tbody>
+      </table>
+    </div>
+
+    <footer>
+      Full interactive suite &amp; guides: <a href="https://dotscalculator.com/1rm-calculator" target="_blank" rel="noopener">1RM Calculator</a>
+    </footer>
+  </div>
+  <script>
+    const repHints = {100:"1",95:"2",90:"3–4",85:"5–6",80:"7–8",75:"9–10",70:"11–12",65:"13–15",60:"16–18",55:"19–22",50:"23–25"};
+    function calc() {
+      const w = parseFloat(document.getElementById("weight").value) || 0;
+      const r = Math.min(30, Math.max(1, parseInt(document.getElementById("reps").value, 10) || 1));
+      const u = document.getElementById("unit").value;
+      const f = [
+        ["Epley", r <= 1 ? w : w * (1 + r / 30)],
+        ["Brzycki", r <= 1 ? w : w * (36 / (37 - r))],
+        ["Lombardi", r <= 1 ? w : w * Math.pow(r, 0.10)],
+        ["O'Conner", r <= 1 ? w : w * (1 + 0.025 * r)],
+        ["Mayhew", r <= 1 ? w : (100 * w) / (52.2 + 41.9 * Math.exp(-0.055 * r))],
+        ["Wathan", r <= 1 ? w : (100 * w) / (48.8 + 53.8 * Math.exp(-0.075 * r))]
+      ];
+      const avg = f.reduce((s, x) => s + x[1], 0) / f.length;
+      document.getElementById("avg").textContent = avg.toFixed(1) + " " + u;
+      document.getElementById("formulas").innerHTML = f.map(([n, v]) => `<tr><td>${n}</td><td>${v.toFixed(1)} ${u}</td></tr>`).join("");
+      let pHtml = "";
+      for (let p = 100; p >= 50; p -= 5) {
+        pHtml += `<tr><td>${p}%</td><td>${(avg * p / 100).toFixed(1)} ${u}</td><td>${repHints[p]}</td></tr>`;
+      }
+      document.getElementById("pcts").innerHTML = pHtml;
+    }
+    ["weight","reps","unit"].forEach(id => document.getElementById(id).addEventListener("input", calc));
+    calc();
+  </script>
+</body>
+</html>
